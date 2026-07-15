@@ -1,0 +1,11 @@
+{
+  "name": "calculator-app",
+  "version": "1.0.0",
+  "description": "A simple HTML calculator served by a Node.js HTTP server.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "author": "",
+  "license": "MIT"
+}

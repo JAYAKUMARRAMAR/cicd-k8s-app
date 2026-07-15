@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simple Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .calculator {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      width: fit-content;
+    }
+    #result {
+      width: 100%;
+      height: 50px;
+      font-size: 1.5rem;
+      text-align: right;
+      padding-right: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+      background: #f8f8f8;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 60px);
+      gap: 10px;
+    }
+    .buttons button {
+      height: 60px;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 6px;
+      background: #e0e0e0;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .buttons button:hover {
+      background: #d1d1d1;
+    }
+    .buttons button.operator {
+      background: #ff9800;
+      color: white;
+    }
+    .buttons button.equal {
+      background: #4caf50;
+      color: white;
+      grid-column: span 2;
+    }
+    .buttons button.clear {
+      background: #f44336;
+      color: white;
+      grid-column: span 2;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator" role="application" aria-label="Simple calculator">
+    <input id="result" type="text" readonly aria-label="Calculator display" />
+    <div class="buttons">
+      <button type="button" data-value="7">7</button>
+      <button type="button" data-value="8">8</button>
+      <button type="button" data-value="9">9</button>
+      <button type="button" class="operator" data-value="/">÷</button>
+
+      <button type="button" data-value="4">4</button>
+      <button type="button" data-value="5">5</button>
+      <button type="button" data-value="6">6</button>
+      <button type="button" class="operator" data-value="*">×</button>
+
+      <button type="button" data-value="1">1</button>
+      <button type="button" data-value="2">2</button>
+      <button type="button" data-value="3">3</button>
+      <button type="button" class="operator" data-value="-">−</button>
+
+      <button type="button" data-value="0">0</button>
+      <button type="button" data-value=".">.</button>
+      <button type="button" class="equal" id="equals">=</button>
+      <button type="button" class="operator" data-value="+">+</button>
+
+      <button type="button" class="clear" id="clear">C</button>
+      <button type="button" class="clear" id="backspace">⌫</button>
+    </div>
+  </div>
+
+  <script>
+    const result = document.getElementById('result');
+    const buttons = document.querySelectorAll('.buttons button[data-value]');
+    const clearButton = document.getElementById('clear');
+    const backspaceButton = document.getElementById('backspace');
+    const equalsButton = document.getElementById('equals');
+
+    buttons.forEach(button => {
+      button.addEventListener('click', () => appendValue(button.dataset.value));
+    });
+
+    equalsButton.addEventListener('click', calculate);
+    clearButton.addEventListener('click', clearResult);
+    backspaceButton.addEventListener('click', backspace);
+
+    function appendValue(val) {
+      if (result.value === 'Error') {
+        result.value = '';
+      }
+      result.value += val;
+    }
+
+    function calculate() {
+      const expression = result.value.replace(/[^0-9.+\-*/()% ]/g, '');
+      if (!expression.trim()) return;
+
+      try {
+        const value = Function(`"use strict"; return (${expression})`)();
+        result.value = Number.isFinite(value) ? String(value) : 'Error';
+      } catch {
+        result.value = 'Error';
+      }
+    }
+
+    function clearResult() {
+      result.value = '';
+    }
+
+    function backspace() {
+      result.value = result.value.slice(0, -1);
+    }
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        calculate();
+      } else if (event.key === 'Backspace') {
+        event.preventDefault();
+        backspace();
+      } else if (event.key === 'Escape') {
+        clearResult();
+      } else if (/^[0-9.+\-*/()%]$/.test(event.key)) {
+        event.preventDefault();
+        appendValue(event.key);
+      }
+    });
+  </script>
+</body>
+</html>
