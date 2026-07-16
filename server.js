@@ -2,13 +2,12 @@ const http = require('http');
 const fs = require('fs').promises;
 const path = require('path');
 
-const PORT = process.env.PORT || 5000;
-const htmlPath = path.join(__dirname, 'calculator.html');
-let htmlContent = '';
+const PORT = Number.parseInt(process.env.PORT, 10) || 5000;
+const HTML_PATH = path.join(__dirname, 'calculator.html');
 
 async function loadHtml() {
   try {
-    htmlContent = await fs.readFile(htmlPath, 'utf8');
+    return await fs.readFile(HTML_PATH, 'utf8');
   } catch (error) {
     console.error('Failed to load HTML file:', error);
     process.exit(1);
@@ -16,18 +15,23 @@ async function loadHtml() {
 }
 
 async function requestHandler(req, res) {
-  if (req.method !== 'GET' || req.url !== '/') {
+  if (req.method !== 'GET' || !['/', '/calculator.html'].includes(req.url)) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Not Found');
     return;
   }
 
-  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-  res.end(htmlContent);
+  try {
+    const htmlContent = await loadHtml();
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(htmlContent);
+  } catch (error) {
+    console.error('Failed to serve HTML:', error);
+    res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Internal Server Error');
+  }
 }
 
-loadHtml().then(() => {
-  http.createServer(requestHandler).listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}`);
-  });
+http.createServer(requestHandler).listen(PORT, () => {
+  console.log(`Server running at http://localhost:${PORT}`);
 });
